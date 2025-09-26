@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>360° Property Tour</title>
+    <script src="https://unpkg.com/aframe@1.7.0/dist/aframe.min.js"></script>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; }
+    </style>
+  </head>
+
+  <body>
+    <!-- Preload 360 images -->
+    <a-assets>
+      <img id="room-living" src="livingroom_360.jpg">
+      <img id="room-kitchen" src="kitchen_360.jpg">
+      <img id="room-bed" src="bedroom_360.jpg">
+    </a-assets>
+
+    <a-scene embedded vr-mode-ui="enabled: true">
+      <!-- Background -->
+      <a-sky id="sky" src="#room-living" rotation="0 -90 0"></a-sky>
+
+      <!-- Camera -->
+      <a-entity id="rig" position="0 1.6 0">
+        <a-camera
+          look-controls
+          wasd-controls="acceleration: 20"
+          cursor="rayOrigin: mouse"
+          raycaster="objects: .clickable">
+        </a-camera>
+      </a-entity>
+
+      <!-- Hotspots: Living Room -->
+      <a-entity id="hotspots-living" visible="true">
+        <!-- To Kitchen -->
+        <a-entity position="5 1.6 -2">
+          <a-circle class="clickable" radius="0.3"
+            material="color: white; opacity: 0.4"
+            onclick="goToRoom('kitchen')"></a-circle>
+          <a-text value="Go to Kitchen" align="center"
+            position="0 0.4 0" color="#fff" side="double" width="2"></a-text>
+        </a-entity>
+        <!-- To Bedroom -->
+        <a-entity position="-4 1.6 -2">
+          <a-circle class="clickable" radius="0.3"
+            material="color: white; opacity: 0.4"
+            onclick="goToRoom('bed')"></a-circle>
+          <a-text value="Go to Bedroom" align="center"
+            position="0 0.4 0" color="#fff" side="double" width="2"></a-text>
+        </a-entity>
+      </a-entity>
+
+      <!-- Hotspots: Kitchen -->
+      <a-entity id="hotspots-kitchen" visible="false">
+        <!-- To Living -->
+        <a-entity position="-4 1.6 -3">
+          <a-circle class="clickable" radius="0.3"
+            material="color: white; opacity: 0.4"
+            onclick="goToRoom('living')"></a-circle>
+          <a-text value="Go to Living" align="center"
+            position="0 0.4 0" color="#fff" side="double" width="2"></a-text>
+        </a-entity>
+        <!-- To Bedroom -->
+        <a-entity position="3 1.6 -4">
+          <a-circle class="clickable" radius="0.3"
+            material="color: white; opacity: 0.4"
+            onclick="goToRoom('bed')"></a-circle>
+          <a-text value="Go to Bedroom" align="center"
+            position="0 0.4 0" color="#fff" side="double" width="2"></a-text>
+        </a-entity>
+      </a-entity>
+
+      <!-- Hotspots: Bedroom -->
+      <a-entity id="hotspots-bed" visible="false">
+        <!-- To Living -->
+        <a-entity position="3 1.6 -4">
+          <a-circle class="clickable" radius="0.3"
+            material="color: white; opacity: 0.4"
+            onclick="goToRoom('living')"></a-circle>
+          <a-text value="Go to Living" align="center"
+            position="0 0.4 0" color="#fff" side="double" width="2"></a-text>
+        </a-entity>
+        <!-- To Kitchen -->
+        <a-entity position="-3 1.6 -3">
+          <a-circle class="clickable" radius="0.3"
+            material="color: white; opacity: 0.4"
+            onclick="goToRoom('kitchen')"></a-circle>
+          <a-text value="Go to Kitchen" align="center"
+            position="0 0.4 0" color="#fff" side="double" width="2"></a-text>
+        </a-entity>
+      </a-entity>
+    </a-scene>
+
+    <!-- JS: Scene Swap -->
+    <script>
+      const rooms = {
+        kitchen: '#room-kitchen',
+        bed: '#room-bed',
+        living: '#room-living'
+      };
+
+      const hotspots = {
+        kitchen: '#hotspots-kitchen',
+        bed: '#hotspots-bed',
+        living: '#hotspots-living'
+      };
+
+      function goToRoom(roomKey) {
+        const sky = document.querySelector('#sky');
+        sky.setAttribute('src', rooms[roomKey]);
+
+        // Hide all hotspots
+        Object.values(hotspots).forEach(id => {
+          document.querySelector(id).setAttribute('visible', false);
+        });
+
+        // Show current room's hotspots
+        const currentHotspot = document.querySelector(hotspots[roomKey]);
+        if (currentHotspot) {
+          currentHotspot.setAttribute('visible', true);
+        }
+      }
+    </script>
+  </body>
+</html>
